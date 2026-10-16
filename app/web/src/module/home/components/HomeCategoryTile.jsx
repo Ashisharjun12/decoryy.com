@@ -31,7 +31,7 @@ export function HomeCategoryTile({
   const imageRadius = squareImage ? "rounded-lg" : compact ? "rounded-lg" : "rounded-xl";
 
   const shellClass = cn(
-    "group flex h-fit w-full min-w-0 flex-col bg-card p-2 text-left",
+    "group flex h-full w-full min-w-0 flex-col bg-card p-2 text-left",
     cardRadius,
     "border shadow-sm shadow-black/[0.06] ring-1 ring-black/[0.04] transition-[box-shadow,transform] duration-200",
     "hover:shadow-md hover:shadow-black/10",
@@ -68,7 +68,7 @@ export function HomeCategoryTile({
       </span>
       <span
         className={cn(
-          "line-clamp-2 w-full break-words px-0.5 pt-2 pb-0.5 text-center font-semibold leading-snug text-foreground",
+          "line-clamp-2 min-h-[2.75em] w-full break-words px-0.5 pt-2 pb-0.5 text-center font-semibold leading-snug text-foreground",
           compact ? "text-[10px] sm:text-[11px]" : "text-[11px] sm:text-xs",
         )}
       >

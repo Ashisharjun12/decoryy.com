@@ -13,6 +13,7 @@ import {
   ProductCardInstantBadge,
   ProductCardInstantEta,
 } from "@/module/catalog/components/ProductCardInstant";
+import { formatInstantCardEta } from "@/module/catalog/lib/instant-card-copy";
 import {
   resolveCardBadges,
   useProductMerchBadge,
@@ -21,6 +22,9 @@ import {
 /** Two-line product name — matches catalog card weight/size (see HomeProductCard default). */
 const PRODUCT_CARD_TITLE_CLASS =
   "line-clamp-2 min-h-[2.75em] font-heading text-[13px] font-bold leading-snug tracking-tight text-foreground";
+
+const PRODUCT_CARD_RAIL_TITLE_CLASS =
+  "line-clamp-2 min-h-[2.5em] font-heading text-[13px] font-bold leading-snug tracking-tight text-foreground";
 
 function formatRating(value) {
   if (value == null || Number.isNaN(Number(value))) return null;
@@ -79,21 +83,16 @@ function ProductCardReviewsAndEta({
   reviewCount,
   instant,
   size = "rail",
-  reserveSpace = false,
+  fallbackTrustLabel,
 }) {
-  const showEta = Boolean(instant?.enabled && instant.etaMinutes != null);
   const hasReviews = ratingLabel != null || resolveReviewCount(reviewCount) != null;
-  if (!hasReviews && !showEta && !reserveSpace) return null;
+  const showEta = Boolean(instant?.enabled && formatInstantCardEta(instant?.etaMinutes));
 
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-2",
-        reserveSpace ? "h-5" : "mt-1.5 min-h-5",
-      )}
-    >
-      <div className="flex min-w-0 flex-1 items-center overflow-hidden">
-        {hasReviews ? (
+  let content = null;
+  if (hasReviews) {
+    content = (
+      <>
+        <div className="flex min-w-0 flex-1 items-center overflow-hidden">
           <ProductCardRatingReviews
             size={size}
             ratingLabel={ratingLabel}
@@ -101,12 +100,33 @@ function ProductCardReviewsAndEta({
             noTopMargin
             className="min-w-0"
           />
+        </div>
+        {showEta ? (
+          <ProductCardInstantEta instant={instant} size={size} className="shrink-0 translate-y-0" />
         ) : null}
-      </div>
-      {showEta ? (
-        <ProductCardInstantEta instant={instant} size={size} className="shrink-0 translate-y-0" />
-      ) : null}
-    </div>
+      </>
+    );
+  } else if (showEta) {
+    content = (
+      <ProductCardInstantEta instant={instant} size={size} className="min-w-0 translate-y-0" />
+    );
+  } else if (fallbackTrustLabel) {
+    content = (
+      <span
+        className={cn(
+          "line-clamp-1 font-medium text-muted-foreground",
+          size === "rail" ? "text-[11px] sm:text-xs" : "text-xs",
+        )}
+      >
+        {fallbackTrustLabel}
+      </span>
+    );
+  }
+
+  if (!content) return null;
+
+  return (
+    <div className="mt-1.5 flex min-h-5 items-center justify-between gap-2">{content}</div>
   );
 }
 
@@ -200,20 +220,20 @@ function CompactProductCardContent({ product, onNavigate }) {
           {product.name}
         </h3>
 
-        <div className="mt-1.5 h-5 shrink-0">
-          <ProductCardReviewsAndEta
-            size="default"
-            ratingLabel={ratingLabel}
-            reviewCount={product.reviewCount}
-            instant={product.instant}
-            reserveSpace
+        <ProductCardReviewsAndEta
+          size="default"
+          ratingLabel={ratingLabel}
+          reviewCount={product.reviewCount}
+          instant={product.instant}
+          fallbackTrustLabel="Setup included"
+        />
+
+        <div className="mt-auto">
+          <ProductCardPriceBlock
+            pricePaise={product.pricePaise}
+            compareAtPaise={product.compareAtPaise}
           />
         </div>
-
-        <ProductCardPriceBlock
-          pricePaise={product.pricePaise}
-          compareAtPaise={product.compareAtPaise}
-        />
       </div>
     </Link>
   );
@@ -349,26 +369,26 @@ function RailProductCardContent({ product, badgeLabel, badgeColor }) {
           <DecoryImageFallback />
         )}
       </div>
-      <div className="flex shrink-0 flex-col px-2 pb-2.5 pt-2 sm:px-2.5">
-        <h3 className={PRODUCT_CARD_TITLE_CLASS} title={product.name}>
+      <div className="flex flex-1 flex-col px-2 pb-2.5 pt-2 sm:px-2.5">
+        <h3 className={PRODUCT_CARD_RAIL_TITLE_CLASS} title={product.name}>
           {product.name}
         </h3>
 
-        <div className="mt-1.5 h-5 shrink-0">
-          <ProductCardReviewsAndEta
+        <ProductCardReviewsAndEta
+          size="rail"
+          ratingLabel={ratingLabel}
+          reviewCount={product.reviewCount}
+          instant={product.instant}
+          fallbackTrustLabel="Setup included"
+        />
+
+        <div className="mt-auto">
+          <ProductCardPriceBlock
             size="rail"
-            ratingLabel={ratingLabel}
-            reviewCount={product.reviewCount}
-            instant={product.instant}
-            reserveSpace
+            pricePaise={product.pricePaise}
+            compareAtPaise={product.compareAtPaise}
           />
         </div>
-
-        <ProductCardPriceBlock
-          size="rail"
-          pricePaise={product.pricePaise}
-          compareAtPaise={product.compareAtPaise}
-        />
       </div>
     </Link>
   );
@@ -388,15 +408,14 @@ export function HomeProductCardRail({ product, badgeLabel, badgeColor }) {
 
 export function HomeProductCardRailSkeleton() {
   return (
-    <div className="h-full min-w-0 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-      <Skeleton className="aspect-square w-full rounded-none" />
-      <div className="flex flex-col px-2 pb-2.5 pt-2 sm:px-2.5">
-        <Skeleton className="min-h-[2.75em] w-[88%] rounded-md" />
-        <div className="mt-1.5 flex h-5 items-center gap-1.5">
-          <Skeleton className="h-5 w-10 rounded-md" />
-          <Skeleton className="h-3 w-16 rounded-md" />
+    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm md:rounded-2xl">
+      <Skeleton className="aspect-square w-full shrink-0 rounded-none" />
+      <div className="flex flex-1 flex-col px-2 pb-2.5 pt-2 sm:px-2.5">
+        <Skeleton className="min-h-[2.5em] w-[88%] rounded-md" />
+        <div className="mt-1.5 flex min-h-5 items-center">
+          <Skeleton className="h-3 w-24 rounded-md" />
         </div>
-        <div className="flex min-h-6 items-center justify-between pt-1.5">
+        <div className="mt-auto flex min-h-6 items-center gap-1.5 pt-1.5">
           <Skeleton className="h-5 w-[4.5rem] rounded-md" />
           <Skeleton className="h-5 w-12 rounded-md" />
         </div>

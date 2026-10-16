@@ -31,12 +31,12 @@ const homeMobilePagedRowClass =
   "flex w-full min-w-0 gap-3 overflow-x-auto overscroll-x-contain pb-2.5 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden";
 
 const homeMobilePageClass =
-  "grid w-full min-w-full shrink-0 snap-start grid-cols-3 items-start gap-x-2.5 gap-y-6";
+  "grid w-full min-w-full shrink-0 snap-start grid-cols-3 items-stretch gap-x-2.5 gap-y-6";
 
 const homeMobileGridClass =
-  "grid w-full grid-cols-3 items-start gap-x-2.5 gap-y-6 lg:hidden";
+  "grid w-full grid-cols-3 items-stretch gap-x-2.5 gap-y-6 lg:hidden";
 
-const homeMobileTileClass = "min-w-0 w-full self-start";
+const homeMobileTileClass = "min-w-0 h-full w-full";
 
 function chunkCategories(categories, pageSize) {
   if (!categories.length) return [];
