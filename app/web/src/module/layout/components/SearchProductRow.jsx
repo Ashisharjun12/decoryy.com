@@ -2,7 +2,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { formatPaise } from "@/lib/money";
 import { discountPercent } from "@/lib/product-price";
 import { cn } from "@/lib/utils";
-import { DecoryImageFallback } from "@/components/decory-image-fallback";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 import { CommandItem } from "@/components/ui/command";
 
 export function SearchProductRow({ product, onSelect }) {
@@ -15,16 +15,12 @@ export function SearchProductRow({ product, onSelect }) {
       className="[&_svg:last-child]:hidden flex items-center gap-3 rounded-xl px-2 py-2.5 aria-selected:bg-muted/80"
     >
       <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
-        {product.imageUrl ? (
-          <img
-            src={product.imageUrl}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
-        ) : (
-          <DecoryImageFallback className="size-full" />
-        )}
+        <DecoryCoverImage
+          src={product.imageUrl}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
       </span>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-left text-sm font-medium leading-snug text-foreground">

@@ -107,7 +107,8 @@ export class MediaService implements IMediaService {
         const folderId = await this.assertFolder(input.folderId);
         const id = input.id ?? randomUUID();
         const filename = safeFilename(input.filename);
-        const optimize = input.optimize === true && input.kind === "image";
+        const optimize =
+            input.optimize === true && input.kind === "image" && mimeType !== "image/gif";
 
         if (optimize) {
             return { uploadMode: "ingest" };
@@ -141,6 +142,9 @@ export class MediaService implements IMediaService {
     async ingest(input: IngestInput): Promise<PublicMedia> {
         const mimeType = input.mimeType.trim().toLowerCase();
         assertMime("image", mimeType);
+        if (mimeType === "image/gif") {
+            throw ApiError.badRequest("GIF uploads must use direct upload to preserve animation");
+        }
 
         const folderId = await this.assertFolder(input.folderId);
         const id = randomUUID();
@@ -274,6 +278,9 @@ export class MediaService implements IMediaService {
         }
         if (existing.kind !== "image") {
             throw ApiError.badRequest("only images can be optimized");
+        }
+        if (existing.mimeType === "image/gif") {
+            throw ApiError.badRequest("GIF images cannot be converted to WebP");
         }
         if (existing.status !== "completed") {
             throw ApiError.badRequest("upload is not completed");

@@ -333,9 +333,9 @@ function RailProductCardContent({ product, badgeLabel, badgeColor }) {
   return (
     <Link
       to={productPath(product)}
-      className="group flex h-full min-w-0 flex-col rounded-2xl border border-border/80 bg-card shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-border hover:shadow-md"
+      className="group flex h-full min-w-0 flex-col rounded-xl border border-border/80 bg-card shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-border hover:shadow-md md:rounded-2xl"
     >
-      <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-t-2xl bg-muted">
+      <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-t-xl bg-muted md:rounded-t-2xl">
         <SectionProductBadge label={resolved.badgeLabel} color={resolved.badgeColor} />
         <ProductCardInstantBadge instant={product.instant} />
         {src && !broken ? (

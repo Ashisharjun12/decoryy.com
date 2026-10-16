@@ -1,5 +1,5 @@
 import { formatPaise } from "@/lib/money";
-import { DecoryImageFallback } from "@/components/decory-image-fallback";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 import { Button } from "@/components/ui/button";
 import { CheckoutCouponBox } from "@/module/booking/components/CheckoutCouponBox";
 import { checkoutLineTitle } from "@/module/booking/lib/checkout-line-title";
@@ -45,11 +45,11 @@ export function CheckoutSummary({ cart, paymentMethod }) {
           <li key={item.id} className="flex flex-col gap-3">
             <div className="flex gap-3">
               <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                {item.imageUrl ? (
-                  <img src={item.imageUrl} alt="" className="size-full object-cover" />
-                ) : (
-                  <DecoryImageFallback />
-                )}
+                <DecoryCoverImage
+                  src={item.imageUrl}
+                  alt=""
+                  className="size-full object-cover"
+                />
               </span>
               <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
                 <p className="whitespace-pre-line text-sm font-medium leading-snug text-foreground">
@@ -63,11 +63,11 @@ export function CheckoutSummary({ cart, paymentMethod }) {
                 {item.addons.map((addon) => (
                   <li key={addon.id} className="flex items-start gap-2.5">
                     <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {addon.imageUrl ? (
-                        <img src={addon.imageUrl} alt="" className="size-full object-cover" />
-                      ) : (
-                        <DecoryImageFallback className="size-full text-[10px]" />
-                      )}
+                      <DecoryCoverImage
+                        src={addon.imageUrl}
+                        alt=""
+                        className="size-full object-cover"
+                      />
                     </span>
                     <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
                       <p className="whitespace-pre-line text-xs leading-snug text-muted-foreground">

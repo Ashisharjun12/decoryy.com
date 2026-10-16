@@ -20,6 +20,10 @@ export type SiteBrand = {
     defaultDeliverySetup: string[];
     defaultCareInstructions: string[];
     defaultFaqs: ProductFaq[];
+    mobileInstantPromoEnabled: boolean;
+    mobileInstantPromoHeadline1: string;
+    mobileInstantPromoHeadline2: string;
+    mobileInstantPromoMascotUploadId: string | null;
 };
 
 export const DEFAULT_SITE_BRAND: SiteBrand = {
@@ -37,6 +41,10 @@ export const DEFAULT_SITE_BRAND: SiteBrand = {
     defaultDeliverySetup: [],
     defaultCareInstructions: [],
     defaultFaqs: [],
+    mobileInstantPromoEnabled: false,
+    mobileInstantPromoHeadline1: "Need decoration",
+    mobileInstantPromoHeadline2: "in 60 minutes?",
+    mobileInstantPromoMascotUploadId: null,
 };
 
 export function mergeSiteBrand(value: unknown): SiteBrand {
@@ -57,7 +65,11 @@ export function mergeSiteBrand(value: unknown): SiteBrand {
     };
 
     const uuidOrNull = (
-        key: "logoLightUploadId" | "logoDarkUploadId" | "productTrustGalleryUploadId",
+        key:
+            | "logoLightUploadId"
+            | "logoDarkUploadId"
+            | "productTrustGalleryUploadId"
+            | "mobileInstantPromoMascotUploadId",
     ): string | null => {
         const v = raw[key];
         if (v === null || v === undefined || v === "") return null;
@@ -78,5 +90,13 @@ export function mergeSiteBrand(value: unknown): SiteBrand {
         defaultDeliverySetup: mergeStoredPoints(raw.defaultDeliverySetup),
         defaultCareInstructions: mergeStoredPoints(raw.defaultCareInstructions),
         defaultFaqs: mergeStoredFaqs(raw.defaultFaqs),
+        mobileInstantPromoEnabled: raw.mobileInstantPromoEnabled === true,
+        mobileInstantPromoHeadline1:
+            str("mobileInstantPromoHeadline1", DEFAULT_SITE_BRAND.mobileInstantPromoHeadline1) ||
+            DEFAULT_SITE_BRAND.mobileInstantPromoHeadline1,
+        mobileInstantPromoHeadline2:
+            str("mobileInstantPromoHeadline2", DEFAULT_SITE_BRAND.mobileInstantPromoHeadline2) ||
+            DEFAULT_SITE_BRAND.mobileInstantPromoHeadline2,
+        mobileInstantPromoMascotUploadId: uuidOrNull("mobileInstantPromoMascotUploadId"),
     };
 }

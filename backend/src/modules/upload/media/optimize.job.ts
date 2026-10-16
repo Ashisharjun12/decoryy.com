@@ -33,6 +33,10 @@ export async function processOptimizeJob(job: Job<OptimizeJobData>): Promise<voi
         await media.update(upload.id, { optimizeStatus: "failed" });
         return;
     }
+    if (upload.mimeType === "image/gif") {
+        await media.update(upload.id, { optimizeStatus: "none" });
+        return;
+    }
 
     const originalKey = upload.key;
 

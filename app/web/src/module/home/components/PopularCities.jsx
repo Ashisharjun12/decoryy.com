@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { VIEW_ALL_LINK_CLASS } from "@/module/catalog/components/PdpProductRailHeader";
+import { cn } from "@/lib/utils";
 import { useLocationStore } from "@/store/location.store";
 import { Reveal } from "@/module/home/components/Reveal";
 import { HomeCityCard } from "@/module/home/components/HomeCityCard";
@@ -32,10 +34,7 @@ export function PopularCities() {
             </p>
           </div>
           {showViewAll ? (
-            <Link
-              to="/cities"
-              className="shrink-0 self-center whitespace-nowrap pt-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
-            >
+            <Link to="/cities" className={cn(VIEW_ALL_LINK_CLASS, "mt-1")}>
               View all →
             </Link>
           ) : null}

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { ChevronDownIcon } from "lucide-react";
+import { LayoutGridIcon } from "lucide-react";
 import { categoryPath } from "@/lib/catalog-path";
 import {
   listTopLevelCategories,
@@ -62,6 +62,12 @@ export function CategoryBar() {
   const visible = topLevel.slice(0, VISIBLE_COUNT);
   const overflow = topLevel.slice(VISIBLE_COUNT);
   const layoutId = reduceMotion ? undefined : "cat-underline";
+  const overflowActive = overflow.some((category) => {
+    const href = categoryPath(category);
+    return (
+      location.pathname === href || location.pathname.startsWith(`${href}/`)
+    );
+  });
 
   if (status !== "ready" || topLevel.length === 0) {
     return null;
@@ -88,10 +94,23 @@ export function CategoryBar() {
       {overflow.length > 0 ? (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-[13px] font-bold transition-shadow hover:shadow-sm"
+            className={cn(
+              "relative flex shrink-0 flex-col items-center gap-1.5 px-3.5 pt-1.5 pb-3 text-xs font-semibold opacity-70 transition-opacity outline-none hover:opacity-100 data-open:opacity-100",
+              overflowActive && "opacity-100",
+            )}
           >
-            More
-            <ChevronDownIcon className="size-3.5" />
+            <span
+              className="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-400/15 dark:text-slate-300"
+            >
+              <LayoutGridIcon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="whitespace-nowrap">More</span>
+            {overflowActive ? (
+              <span
+                className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-foreground"
+                aria-hidden
+              />
+            ) : null}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
             {overflow.map((category) => {

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 const DEFAULT_LIGHT_SRC = "https://ik.imagekit.io/aevhlnk0h/decoryy-light.png";
 const DEFAULT_DARK_SRC = "https://ik.imagekit.io/aevhlnk0h/decoryy-dark.png";
 
-export function DecoryLogo({ className, lightSrc, darkSrc, alt = "Decoryy" }) {
+export function DecoryLogo({ className, lightSrc, darkSrc, alt = "Decorbuddys" }) {
   const light = lightSrc || DEFAULT_LIGHT_SRC;
   const dark = darkSrc || DEFAULT_DARK_SRC;
 

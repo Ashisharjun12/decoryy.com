@@ -7,8 +7,9 @@ import { BrandFooterPanel } from "@/module/brand/components/BrandFooterPanel"
 import { BrandPagesPanel } from "@/module/brand/components/BrandPagesPanel"
 import { BrandProductTrustPanel } from "@/module/brand/components/BrandProductTrustPanel"
 import { BrandProductInfoPanel } from "@/module/brand/components/BrandProductInfoPanel"
+import { BrandMobileHomePanel } from "@/module/brand/components/BrandMobileHomePanel"
 
-const TABS = ["logo", "catalog", "product-info", "company", "social", "pages", "footer"]
+const TABS = ["logo", "catalog", "mobile-home", "product-info", "company", "social", "pages", "footer"]
 
 function normalizeTab(value) {
   return TABS.includes(value) ? value : "logo"
@@ -34,6 +35,7 @@ export function BrandSettingsPage() {
         <TabsList variant="line">
           <TabsTrigger value="logo">Logo</TabsTrigger>
           <TabsTrigger value="catalog">Product gallery</TabsTrigger>
+          <TabsTrigger value="mobile-home">Mobile home</TabsTrigger>
           <TabsTrigger value="product-info">Product info</TabsTrigger>
           <TabsTrigger value="company">Company</TabsTrigger>
           <TabsTrigger value="social">Social</TabsTrigger>
@@ -45,6 +47,9 @@ export function BrandSettingsPage() {
         </TabsContent>
         <TabsContent value="catalog" className="pt-4">
           <BrandProductTrustPanel />
+        </TabsContent>
+        <TabsContent value="mobile-home" className="pt-4">
+          <BrandMobileHomePanel />
         </TabsContent>
         <TabsContent value="product-info" className="pt-4">
           <BrandProductInfoPanel />

@@ -19,18 +19,23 @@ export class SiteBrandService {
 
     async getAdmin() {
         const brand = await this.load();
-        const [logoLightUrl, logoDarkUrl, productTrustGalleryUrl] = await Promise.all([
-            brand.logoLightUploadId ? this.mediaUrl(brand.logoLightUploadId) : null,
-            brand.logoDarkUploadId ? this.mediaUrl(brand.logoDarkUploadId) : null,
-            brand.productTrustGalleryUploadId
-                ? this.mediaUrl(brand.productTrustGalleryUploadId)
-                : null,
-        ]);
+        const [logoLightUrl, logoDarkUrl, productTrustGalleryUrl, mobileInstantPromoMascotUrl] =
+            await Promise.all([
+                brand.logoLightUploadId ? this.mediaUrl(brand.logoLightUploadId) : null,
+                brand.logoDarkUploadId ? this.mediaUrl(brand.logoDarkUploadId) : null,
+                brand.productTrustGalleryUploadId
+                    ? this.mediaUrl(brand.productTrustGalleryUploadId)
+                    : null,
+                brand.mobileInstantPromoMascotUploadId
+                    ? this.mediaUrl(brand.mobileInstantPromoMascotUploadId)
+                    : null,
+            ]);
         return {
             ...brand,
             logoLightUrl,
             logoDarkUrl,
             productTrustGalleryUrl,
+            mobileInstantPromoMascotUrl,
         };
     }
 
@@ -78,12 +83,27 @@ export class SiteBrandService {
                 input.defaultFaqs !== undefined
                     ? sanitizeFaqs(input.defaultFaqs)
                     : current.defaultFaqs,
+            mobileInstantPromoEnabled:
+                input.mobileInstantPromoEnabled !== undefined
+                    ? input.mobileInstantPromoEnabled
+                    : current.mobileInstantPromoEnabled,
+            mobileInstantPromoHeadline1:
+                input.mobileInstantPromoHeadline1?.trim() ?? current.mobileInstantPromoHeadline1,
+            mobileInstantPromoHeadline2:
+                input.mobileInstantPromoHeadline2?.trim() ?? current.mobileInstantPromoHeadline2,
+            mobileInstantPromoMascotUploadId:
+                input.mobileInstantPromoMascotUploadId !== undefined
+                    ? input.mobileInstantPromoMascotUploadId
+                    : current.mobileInstantPromoMascotUploadId,
         };
 
         if (next.logoLightUploadId) await this.validateLogo(next.logoLightUploadId);
         if (next.logoDarkUploadId) await this.validateLogo(next.logoDarkUploadId);
         if (next.productTrustGalleryUploadId) {
             await this.validateTrustGalleryImage(next.productTrustGalleryUploadId);
+        }
+        if (next.mobileInstantPromoMascotUploadId) {
+            await this.validatePromoMascotImage(next.mobileInstantPromoMascotUploadId);
         }
         if (next.productTrustGalleryEnabled && !next.productTrustGalleryUploadId) {
             throw ApiError.badRequest("choose a trust gallery image before enabling");
@@ -97,9 +117,12 @@ export class SiteBrandService {
 
     async getPublicBrand() {
         const brand = await this.load();
-        const [logoLightUrl, logoDarkUrl] = await Promise.all([
+        const [logoLightUrl, logoDarkUrl, mobileInstantPromoMascotUrl] = await Promise.all([
             brand.logoLightUploadId ? this.mediaUrl(brand.logoLightUploadId) : null,
             brand.logoDarkUploadId ? this.mediaUrl(brand.logoDarkUploadId) : null,
+            brand.mobileInstantPromoMascotUploadId
+                ? this.mediaUrl(brand.mobileInstantPromoMascotUploadId)
+                : null,
         ]);
         return {
             companyName: brand.companyName,
@@ -109,6 +132,10 @@ export class SiteBrandService {
             contactPhone: brand.contactPhone,
             contactEmail: brand.contactEmail,
             whatsappUrl: brand.whatsappUrl,
+            mobileInstantPromoEnabled: brand.mobileInstantPromoEnabled,
+            mobileInstantPromoHeadline1: brand.mobileInstantPromoHeadline1,
+            mobileInstantPromoHeadline2: brand.mobileInstantPromoHeadline2,
+            mobileInstantPromoMascotUrl,
         };
     }
 
@@ -149,6 +176,13 @@ export class SiteBrandService {
         const upload = await getCompletedUpload(uploadId);
         if (upload.kind !== "image") {
             throw ApiError.badRequest("trust gallery slide must be an image");
+        }
+    }
+
+    private async validatePromoMascotImage(uploadId: string) {
+        const upload = await getCompletedUpload(uploadId);
+        if (upload.kind !== "image") {
+            throw ApiError.badRequest("mobile promo mascot must be an image");
         }
     }
 

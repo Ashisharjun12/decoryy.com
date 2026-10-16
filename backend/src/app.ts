@@ -50,6 +50,8 @@ class App {
                 ..._config.WEB_APP_ORIGINS,
                 ..._config.ADMIN_APP_ORIGINS,
                 process.env.EXPO_PUBLIC_ORIGIN,
+                "http://localhost:5173",
+                "http://localhost:5174",
             ].filter(Boolean) as string[];
             if (
                 allowed.includes(origin) ||

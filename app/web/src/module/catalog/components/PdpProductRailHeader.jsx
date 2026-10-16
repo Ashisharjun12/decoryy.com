@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-/** Matches homepage category row “View all →” link styling. */
+/** Yellow pill + black label — home categories, package rails, PDP headers. */
 export const VIEW_ALL_LINK_CLASS =
-  "shrink-0 self-center whitespace-nowrap pt-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:text-sm";
+  "inline-flex shrink-0 items-center gap-0.5 self-center whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-neutral-900 shadow-sm transition-colors hover:bg-primary/90 sm:px-3.5 sm:py-2 sm:text-sm";
 
 export function PdpProductRailHeader({
   title,

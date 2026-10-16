@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { getApiError } from "@/api/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DecoryImageFallback } from "@/components/decory-image-fallback";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 import { AccountPageTitle } from "@/module/account/components/AccountPageTitle";
 import { AddressListSkeleton } from "@/module/account/components/AddressListSkeleton";
 import { useRefundsQuery } from "@/module/account/hooks/use-refunds-query";
@@ -82,11 +82,11 @@ export function ReturnsRefundsPage() {
                 className="flex gap-3 rounded-md border border-border/70 bg-card p-3"
               >
                 <span className="size-14 shrink-0 overflow-hidden rounded-md bg-muted">
-                  {row.imageUrl ? (
-                    <img src={row.imageUrl} alt="" className="size-full object-cover" />
-                  ) : (
-                    <DecoryImageFallback className="size-full" />
-                  )}
+                  <DecoryCoverImage
+                    src={row.imageUrl}
+                    alt=""
+                    className="size-full object-cover"
+                  />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-2">

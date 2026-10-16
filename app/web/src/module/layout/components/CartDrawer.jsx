@@ -12,7 +12,7 @@ import {
   DrawerContent,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { DecoryImageFallback } from "@/components/decory-image-fallback";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 import { Spinner } from "@/components/ui/spinner";
 import { proceedToCheckout } from "@/module/booking/lib/proceed-to-checkout";
 import { useAuthStore } from "@/store/auth.store";
@@ -161,11 +161,11 @@ export function CartDrawer() {
             {(cart.items ?? []).map((item) => (
               <li key={item.id} className="flex gap-3">
                 <span className="relative size-[5.5rem] shrink-0 overflow-hidden rounded-xl bg-muted">
-                  {item.imageUrl ? (
-                    <img src={item.imageUrl} alt="" className="size-full object-cover" />
-                  ) : (
-                    <DecoryImageFallback className="size-full" />
-                  )}
+                  <DecoryCoverImage
+                    src={item.imageUrl}
+                    alt=""
+                    className="size-full object-cover"
+                  />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="font-heading text-sm font-semibold leading-snug text-foreground">

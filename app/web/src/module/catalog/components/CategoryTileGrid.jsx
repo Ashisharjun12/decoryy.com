@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { VIEW_ALL_LINK_CLASS } from "@/module/catalog/components/PdpProductRailHeader";
 import { HomeCategoryTile } from "@/module/home/components/HomeCategoryTile";
 
 export const CATEGORY_TILE_COLS = 5;
@@ -173,8 +174,8 @@ export function CategoryTileGrid({
       <Link
         to={scrollViewAll.to}
         className={cn(
-          "flex min-h-[5.5rem] w-[4.5rem] shrink-0 snap-end flex-col items-center justify-center gap-1 self-center py-2 pl-1 text-center sm:min-h-[6rem] sm:w-[5rem]",
-          "text-xs font-semibold text-foreground/80 transition-colors hover:text-foreground sm:text-sm",
+          VIEW_ALL_LINK_CLASS,
+          "min-h-[5.5rem] w-[4.75rem] shrink-0 snap-end flex-col justify-center py-2 text-center sm:min-h-[6rem] sm:w-[5.25rem]",
         )}
       >
         <span className="leading-tight">{scrollViewAll.label ?? "View all"}</span>
@@ -196,6 +197,7 @@ export function CategoryTileGrid({
                   navigation={navigation}
                   onDrill={onDrill}
                   className={homeMobileTileClass}
+                  squareImage
                 />
               ))}
             </div>

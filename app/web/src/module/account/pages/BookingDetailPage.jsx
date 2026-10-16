@@ -20,6 +20,7 @@ import {
 } from "@/module/account/lib/booking-ui";
 import { InstantDispatchBanner } from "@/module/booking/components/InstantDispatchBanner";
 import { InstantTripTrackingMap } from "@/module/account/components/InstantTripTrackingMap";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 
 function BookingTimeline({ status }) {
   const activeIndex = bookingTimelineIndex(status);
@@ -281,15 +282,12 @@ export function BookingDetailPage() {
         <CardContent className="space-y-4">
           {order.items.map((item) => (
             <div key={item.id} className="flex gap-3 border-b border-border pb-4 last:border-0 last:pb-0">
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="size-16 shrink-0 rounded-2xl object-cover"
-                />
-              ) : (
-                <div className="size-16 shrink-0 rounded-2xl bg-muted" />
-              )}
+              <DecoryCoverImage
+                src={item.imageUrl}
+                alt=""
+                className="size-16 shrink-0 rounded-2xl object-cover"
+                fallbackClassName="rounded-2xl"
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{item.name}</p>
                 <p className="text-sm text-muted-foreground">Qty {item.quantity}</p>

@@ -10,7 +10,11 @@ const AUTOPLAY_MS = 6000;
 
 function SlideImage({ src, alt, className, mobileHero, mobileHeroContain }) {
   const [broken, setBroken] = useState(false);
-  if (!src || broken) return <DecoryImageFallback />;
+  if (!src || broken) {
+    return (
+      <DecoryImageFallback className={cn("absolute inset-0 size-full", className)} />
+    );
+  }
   return (
     <img
       src={src}

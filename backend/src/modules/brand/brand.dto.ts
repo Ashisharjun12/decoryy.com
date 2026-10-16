@@ -18,6 +18,10 @@ export const patchSiteBrandDto = z.object({
     defaultDeliverySetup: productCopyPointsDto,
     defaultCareInstructions: productCopyPointsDto,
     defaultFaqs: productCopyFaqsDto,
+    mobileInstantPromoEnabled: z.boolean().optional(),
+    mobileInstantPromoHeadline1: z.string().trim().max(120).optional(),
+    mobileInstantPromoHeadline2: z.string().trim().max(120).optional(),
+    mobileInstantPromoMascotUploadId: z.string().uuid().nullable().optional(),
 });
 
 export {

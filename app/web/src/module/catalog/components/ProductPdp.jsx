@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { addDays, format, isSameDay, startOfToday } from "date-fns";
 import {
@@ -463,7 +470,7 @@ function ProductLocationCard({ cityLabel, onChangeLocation }) {
   );
 }
 
-function ProductBreadcrumb({ title, categoryId }) {
+function ProductBreadcrumb({ title, categoryId, className }) {
   const categories = useCatalogStore((s) => s.categories);
   const category = useMemo(
     () => resolveProductCategory(categoryId, categories),
@@ -472,7 +479,10 @@ function ProductBreadcrumb({ title, categoryId }) {
 
   return (
     <nav
-      className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:text-sm",
+        className,
+      )}
       aria-label="Breadcrumb"
     >
       <Link to="/" className="shrink-0 hover:text-foreground">
@@ -494,6 +504,8 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
   const navigate = useNavigate();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const gallerySwipeRef = useRef(false);
+  const mobileTrackRef = useRef(null);
   const selected = images[selectedIndex] ?? images[0] ?? null;
   const src = imageSrc(selected);
 
@@ -507,6 +519,24 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
   function step(delta) {
     if (images.length < 2) return;
     setSelectedIndex((index) => (index + delta + images.length) % images.length);
+  }
+
+  function openLightboxFromTap(index = selectedIndex) {
+    if (gallerySwipeRef.current) {
+      gallerySwipeRef.current = false;
+      return;
+    }
+    setSelectedIndex(index);
+    setLightboxOpen(true);
+  }
+
+  function onMobileTrackScroll() {
+    const track = mobileTrackRef.current;
+    if (!track || track.clientWidth <= 0) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    if (index !== selectedIndex && index >= 0 && index < images.length) {
+      setSelectedIndex(index);
+    }
   }
 
   const thumbButtons =
@@ -544,28 +574,64 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
       <div className="flex min-w-0 flex-1 flex-col gap-3">
       <div
         className={cn(
-          "relative w-full min-w-0 overflow-hidden bg-background",
-          "max-md:rounded-none max-md:shadow-none max-md:ring-0",
-          "md:rounded-2xl md:border md:border-border/80 md:bg-muted md:shadow-sm md:ring-1 md:ring-border/60",
+          "relative w-full min-w-0 overflow-hidden",
+          "max-md:aspect-square max-md:bg-muted max-md:rounded-none max-md:shadow-none max-md:ring-0",
+          "md:aspect-[4/3] md:rounded-2xl md:border md:border-border/80 md:bg-muted md:shadow-sm md:ring-1 md:ring-border/60",
         )}
       >
+        {images.length > 0 ? (
+          <div
+            ref={mobileTrackRef}
+            className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+            onScroll={onMobileTrackScroll}
+          >
+            {images.map((item, index) => {
+              const slideSrc = imageSrc(item);
+              return (
+                <button
+                  key={item.uploadId || item.url || index}
+                  type="button"
+                  className="relative aspect-square w-full min-w-full shrink-0 snap-center border-0 bg-transparent p-0"
+                  onClick={() => openLightboxFromTap(index)}
+                  aria-label={`Open image ${index + 1} full screen`}
+                >
+                  {slideSrc ? (
+                    <img
+                      src={slideSrc}
+                      alt={index === 0 ? title : ""}
+                      className="size-full object-cover object-center"
+                      decoding="async"
+                      fetchPriority={index === 0 ? "high" : undefined}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      sizes="100vw"
+                    />
+                  ) : (
+                    <DecoryImageFallback className="size-full" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
         {src ? (
           <button
             type="button"
-            className="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-            onClick={() => setLightboxOpen(true)}
+            className="absolute inset-0 hidden size-full cursor-zoom-in border-0 bg-transparent p-0 md:block"
+            onClick={() => openLightboxFromTap()}
             aria-label="Open full screen gallery"
           >
             <img
               src={src}
               alt={title}
-              className="block h-auto w-full max-w-full object-contain object-center max-md:rounded-none md:rounded-2xl"
+              className="size-full object-cover object-center md:rounded-2xl"
               decoding="async"
               fetchPriority="high"
+              sizes="(max-width: 768px) 100vw, 50vw"
             />
           </button>
         ) : (
-          <DecoryImageFallback className="min-h-[200px] w-full" />
+          <DecoryImageFallback className="absolute inset-0 size-full max-md:block md:rounded-2xl" />
         )}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden"
@@ -593,7 +659,7 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
           <>
             <button
               type="button"
-              className="absolute top-1/2 left-2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-foreground shadow-md ring-1 ring-black/10 hover:bg-white md:left-3 dark:bg-background/95"
+              className="absolute top-1/2 left-2 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-foreground shadow-md ring-1 ring-black/10 hover:bg-white md:flex md:left-3 dark:bg-background/95"
               onClick={(event) => {
                 event.stopPropagation();
                 step(-1);
@@ -604,7 +670,7 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
             </button>
             <button
               type="button"
-              className="absolute top-1/2 right-2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-foreground shadow-md ring-1 ring-black/10 hover:bg-white md:right-3 dark:bg-background/95"
+              className="absolute top-1/2 right-2 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-foreground shadow-md ring-1 ring-black/10 hover:bg-white md:flex md:right-3 dark:bg-background/95"
               onClick={(event) => {
                 event.stopPropagation();
                 step(1);
@@ -613,10 +679,29 @@ function ProductGallery({ images, title, onShare, onSimilar, showSimilar }) {
             >
               <ChevronRightIcon className="size-5" aria-hidden />
             </button>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5 md:hidden"
+              aria-hidden
+            >
+              {images.map((item, index) => (
+                <span
+                  key={item.uploadId || item.url || index}
+                  className={cn(
+                    "size-1.5 rounded-full bg-foreground/25 transition-colors",
+                    index === selectedIndex && "bg-foreground/80",
+                  )}
+                />
+              ))}
+            </div>
           </>
         ) : null}
         {showSimilar && onSimilar ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-end px-3 md:bottom-4 md:px-4">
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-x-0 z-20 flex justify-end px-3 md:bottom-4 md:px-4",
+              images.length > 1 ? "bottom-8 max-md:bottom-7" : "bottom-3",
+            )}
+          >
             <ProductPdpSimilarGalleryButton onClick={onSimilar} />
           </div>
         ) : null}
@@ -943,8 +1028,8 @@ export function ProductPdp({ product, onChangeLocation }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-0 max-md:pb-[calc(5.75rem+env(safe-area-inset-bottom))]">
-      <div className="grid min-w-0 gap-8 overflow-x-hidden max-md:gap-4 lg:grid-cols-2 lg:items-start lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-20 lg:z-[1] lg:self-start">
+      <div className="grid min-w-0 gap-8 overflow-x-hidden max-md:gap-3 lg:grid-cols-2 lg:items-start lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-6 max-md:gap-0 lg:sticky lg:top-20 lg:z-[1] lg:self-start">
           <ProductGallery
             images={images}
             title={title}
@@ -956,7 +1041,11 @@ export function ProductPdp({ product, onChangeLocation }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 px-4 pb-2 md:px-0">
-        <ProductBreadcrumb title={title} categoryId={product?.categoryId} />
+        <ProductBreadcrumb
+          title={title}
+          categoryId={product?.categoryId}
+          className="hidden md:flex"
+        />
 
         <div className="flex min-w-0 flex-col gap-2">
           <ProductPdpTitleBadges productId={product?.id} instant={product?.instant} />
@@ -983,9 +1072,7 @@ export function ProductPdp({ product, onChangeLocation }) {
 
         <div className="flex flex-col gap-3">
           <ProductOnSiteSetupBadge />
-          <div className="hidden md:block">
-            <ProductLocationCard cityLabel={cityLabel} onChangeLocation={onChangeLocation} />
-          </div>
+          <ProductLocationCard cityLabel={cityLabel} onChangeLocation={onChangeLocation} />
         </div>
 
         {canInstant && canScheduled ? (
@@ -1085,7 +1172,7 @@ export function ProductPdpSkeleton() {
             <Skeleton className="size-[4.5rem] rounded-2xl" />
             <Skeleton className="size-[4.5rem] rounded-2xl" />
           </div>
-          <Skeleton className="aspect-[4/3] min-h-[200px] w-full flex-1 rounded-none md:rounded-2xl" />
+          <Skeleton className="aspect-square w-full flex-1 rounded-none md:aspect-[4/3] md:rounded-2xl" />
         </div>
       </div>
 

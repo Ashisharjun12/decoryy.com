@@ -1,7 +1,31 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { DecoryImageFallback } from "@/components/decory-image-fallback";
 import { hasBannerOverlay } from "@/module/cms/lib/banner-slide";
+
+function HomePromoPicture({ slide, mobileSrc, className, imgClassName }) {
+  const [broken, setBroken] = useState(false);
+
+  if ((!slide.imageUrl && !mobileSrc) || broken) {
+    return (
+      <DecoryImageFallback
+        className={className ?? "min-h-[140px] w-full md:min-h-[180px]"}
+      />
+    );
+  }
+  return (
+    <picture className={className}>
+      {mobileSrc ? <source media="(max-width: 767px)" srcSet={mobileSrc} /> : null}
+      <img
+        src={slide.imageUrl}
+        alt={slide.alt ?? "Banner"}
+        className={imgClassName ?? "block w-full object-cover"}
+        onError={() => setBroken(true)}
+      />
+    </picture>
+  );
+}
 
 export function HomePromoBanner({ slide, className = "" }) {
   if (!slide) return null;
@@ -10,26 +34,8 @@ export function HomePromoBanner({ slide, className = "" }) {
 
   const mobileSrc = slide.mobileImageUrl?.trim() || null;
 
-  function PromoPicture({ className, imgClassName }) {
-    if (!slide.imageUrl && !mobileSrc) {
-      return <DecoryImageFallback className={className ?? "min-h-[140px] w-full md:min-h-[180px]"} />;
-    }
-    return (
-      <picture className={className}>
-        {mobileSrc ? (
-          <source media="(max-width: 767px)" srcSet={mobileSrc} />
-        ) : null}
-        <img
-          src={slide.imageUrl}
-          alt={slide.alt ?? "Banner"}
-          className={imgClassName ?? "block w-full object-cover"}
-        />
-      </picture>
-    );
-  }
-
   if (imageOnly) {
-    const image = <PromoPicture />;
+    const image = <HomePromoPicture slide={slide} mobileSrc={mobileSrc} />;
 
     return (
       <section className={`mx-auto max-w-[1240px] px-4 md:px-8 ${className}`}>
@@ -50,7 +56,9 @@ export function HomePromoBanner({ slide, className = "" }) {
     <section className={`mx-auto max-w-[1240px] px-4 md:px-8 ${className}`}>
       <div className="relative overflow-hidden rounded-[22px] border border-border bg-black">
         {slide.imageUrl || mobileSrc ? (
-          <PromoPicture
+          <HomePromoPicture
+            slide={slide}
+            mobileSrc={mobileSrc}
             className="absolute inset-0 size-full"
             imgClassName="absolute inset-0 size-full object-cover opacity-60"
           />

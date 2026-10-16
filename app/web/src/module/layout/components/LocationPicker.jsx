@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
 import { MapsPinIcon } from "@/components/maps-pin-icon";
 import { getLenis } from "@/lib/lenis-instance";
 import { cn } from "@/lib/utils";
@@ -218,8 +218,38 @@ export function LocationPicker({ variant = "default", className }) {
     />
   );
 
-  return (
-    <>
+  const locationLabel = formatLocationLabel(city, pincode, source);
+
+  const trigger =
+    variant === "homeMobileRow" ? (
+      <button
+        type="button"
+        onClick={() => setPickerOpen(true)}
+        className={cn(
+          "flex w-full items-center gap-3 border-t border-border/60 bg-background px-4 py-3 text-left transition-colors hover:bg-muted/30",
+          className,
+        )}
+      >
+        <span
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
+          aria-hidden
+        >
+          <MapsPinIcon size={20} className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <span className="block text-[11px] font-medium leading-tight text-muted-foreground">
+            Decoration location
+          </span>
+          <span className="block truncate text-base font-bold leading-snug text-foreground">
+            {locationLabel}
+          </span>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-foreground">
+          Change
+          <ChevronRightIcon className="size-4" aria-hidden />
+        </span>
+      </button>
+    ) : (
       <CityChip
         city={city}
         pincode={pincode}
@@ -251,6 +281,11 @@ export function LocationPicker({ variant = "default", className }) {
               : undefined
         }
       />
+    );
+
+  return (
+    <>
+      {trigger}
 
       {isMdDown ? (
         <Sheet

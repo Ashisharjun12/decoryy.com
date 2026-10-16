@@ -288,6 +288,7 @@ export function ProductMediaPickerDialog({
     for (const file of files) {
       const queueId = `${Date.now()}-${file.name}-${Math.random()}`
       const isVideo = file.type.startsWith("video/")
+      const isGif = file.type === "image/gif"
       if (kinds.length === 1 && kinds[0] === "image" && isVideo) {
         setError(`${file.name} is not an image`)
         continue
@@ -298,16 +299,17 @@ export function ProductMediaPickerDialog({
       }
       setUploadQueue((prev) => [...prev, { id: queueId, name: file.name, percent: isVideo ? 0 : 40, status: "uploading" }])
       try {
-        const uploaded = isVideo
-          ? await uploadMediaFile(file, {
-              folderId,
-              onProgress: (percent) => {
-                setUploadQueue((prev) =>
-                  prev.map((row) => (row.id === queueId ? { ...row, percent } : row)),
-                )
-              },
-            })
-          : await ingestUpload(file, { folderId })
+        const uploaded =
+          isVideo || isGif
+            ? await uploadMediaFile(file, {
+                folderId,
+                onProgress: (percent) => {
+                  setUploadQueue((prev) =>
+                    prev.map((row) => (row.id === queueId ? { ...row, percent } : row)),
+                  )
+                },
+              })
+            : await ingestUpload(file, { folderId })
         uploadedIds.push(uploaded.id)
         setSelected((prev) => (max === 1 ? { [uploaded.id]: uploaded } : { ...prev, [uploaded.id]: uploaded }))
         setUploadQueue((prev) =>

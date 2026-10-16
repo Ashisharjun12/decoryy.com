@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { CalendarIcon, MapPinIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatPaise } from "@/lib/money";
-import { DecoryImageFallback } from "@/components/decory-image-fallback";
+import { DecoryCoverImage } from "@/components/decory-image-fallback";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -141,15 +141,11 @@ export function BookingCard({ booking }) {
         className="group flex gap-4 p-4 transition-colors hover:bg-muted/20 md:px-6 md:py-5"
       >
         <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-muted sm:size-24">
-          {booking.primaryImageUrl ? (
-            <img
-              src={booking.primaryImageUrl}
-              alt=""
-              className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-            />
-          ) : (
-            <DecoryImageFallback className="size-full" />
-          )}
+          <DecoryCoverImage
+            src={booking.primaryImageUrl}
+            alt=""
+            className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
