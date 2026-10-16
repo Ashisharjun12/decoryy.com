@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-/** Yellow pill + black label — home categories, package rails, PDP headers. */
+/** Light yellow chip + black label — semi-rounded (not pill). */
 export const VIEW_ALL_LINK_CLASS =
-  "inline-flex shrink-0 items-center gap-0.5 self-center whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-neutral-900 shadow-sm transition-colors hover:bg-primary/90 sm:px-3.5 sm:py-2 sm:text-sm";
+  "inline-flex shrink-0 items-center gap-0.5 self-center whitespace-nowrap rounded-md border border-primary/35 bg-primary/25 px-3 py-1.5 text-xs font-semibold text-neutral-900 shadow-none transition-colors hover:bg-primary/40 sm:px-3.5 sm:py-2 sm:text-sm";
 
 export function PdpProductRailHeader({
   title,

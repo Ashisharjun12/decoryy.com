@@ -31,10 +31,12 @@ const homeMobilePagedRowClass =
   "flex w-full min-w-0 gap-3 overflow-x-auto overscroll-x-contain pb-2.5 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden";
 
 const homeMobilePageClass =
-  "grid w-full min-w-full shrink-0 snap-start grid-cols-3 gap-x-2.5 gap-y-6";
+  "grid w-full min-w-full shrink-0 snap-start grid-cols-3 items-start gap-x-2.5 gap-y-6";
 
-const homeMobileTileClass =
-  "min-w-0 w-full [&>span:last-child]:min-h-[2.75em]";
+const homeMobileGridClass =
+  "grid w-full grid-cols-3 items-start gap-x-2.5 gap-y-6 lg:hidden";
+
+const homeMobileTileClass = "min-w-0 w-full self-start";
 
 function chunkCategories(categories, pageSize) {
   if (!categories.length) return [];
@@ -82,15 +84,13 @@ export function CategoryTileGridSkeleton({
     const mobileCount = Math.min(count, HOME_MOBILE_CATEGORY_PAGE_SIZE);
     return (
       <>
-        <div className={homeMobilePagedRowClass}>
-          <div className={homeMobilePageClass}>
-            {Array.from({ length: mobileCount }).map((_, index) => (
-              <div key={index} className="flex min-w-0 flex-col items-center gap-2">
-                <Skeleton className={skeletonImageClass} />
-                <Skeleton className="h-3 w-16 rounded-md" />
-              </div>
-            ))}
-          </div>
+        <div className={homeMobileGridClass}>
+          {Array.from({ length: mobileCount }).map((_, index) => (
+            <div key={index} className="flex min-w-0 w-full flex-col gap-2">
+              <Skeleton className={skeletonImageClass} />
+              <Skeleton className="mx-auto h-3 w-[85%] rounded-md" />
+            </div>
+          ))}
         </div>
         <div className={cn(rowClassForLayout(layout), "hidden lg:flex")}>
           {Array.from({ length: count }).map((_, index) => (
@@ -186,23 +186,39 @@ export function CategoryTileGrid({
   return (
     <div className="flex flex-col gap-4">
       {layout === "home" ? (
-        <div className={homeMobilePagedRowClass}>
-          {homeMobilePages.map((page, pageIndex) => (
-            <div key={pageIndex} className={homeMobilePageClass}>
-              {page.map((category) => (
-                <HomeCategoryTile
-                  key={category.id}
-                  category={category}
-                  parent={parent}
-                  navigation={navigation}
-                  onDrill={onDrill}
-                  className={homeMobileTileClass}
-                  squareImage
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+        visible.length <= HOME_MOBILE_CATEGORY_PAGE_SIZE ? (
+          <div className={homeMobileGridClass}>
+            {visible.map((category) => (
+              <HomeCategoryTile
+                key={category.id}
+                category={category}
+                parent={parent}
+                navigation={navigation}
+                onDrill={onDrill}
+                className={homeMobileTileClass}
+                squareImage
+              />
+            ))}
+          </div>
+        ) : (
+          <div className={homeMobilePagedRowClass}>
+            {homeMobilePages.map((page, pageIndex) => (
+              <div key={pageIndex} className={homeMobilePageClass}>
+                {page.map((category) => (
+                  <HomeCategoryTile
+                    key={category.id}
+                    category={category}
+                    parent={parent}
+                    navigation={navigation}
+                    onDrill={onDrill}
+                    className={homeMobileTileClass}
+                    squareImage
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )
       ) : null}
       <div className={cn(rowClass, layout === "home" && "hidden lg:flex")}>
         {visible.map((category) => (
