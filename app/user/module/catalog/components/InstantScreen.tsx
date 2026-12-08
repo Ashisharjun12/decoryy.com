@@ -5,7 +5,7 @@ import { catalogLocationErrorMessage } from '@/lib/catalog-location';
 import { isBackendCityId } from '@/lib/location-label';
 import { CatalogListingToolbar } from '@/module/catalog/components/CatalogListingToolbar';
 import { CatalogPriceFilterPanel } from '@/module/catalog/components/CatalogPriceFilterPanel';
-import { CatalogProductGridSkeleton } from '@/module/catalog/components/CatalogProductGrid';
+import { CatalogNextPageSkeleton, CatalogProductGridSkeleton } from '@/module/catalog/components/CatalogProductGrid';
 import {
   CATALOG_LISTING_LIMIT,
   useCatalogListingQuery,
@@ -21,7 +21,6 @@ import { type Href, router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useActiveOrderScrollPaddingBottom } from '@/module/home/hooks/use-tab-active-order-bar';
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   View,
@@ -192,7 +191,7 @@ export function InstantScreen() {
         isFetchNextPageError ? (
           <Button onPress={() => fetchNextPage({ cancelRefetch: false })}><Text>Retry loading more products</Text></Button>
         ) : isFetchingNextPage ? (
-          <ActivityIndicator className="py-6" />
+          <CatalogNextPageSkeleton />
         ) : accumulated.length >= total && total > CATALOG_LISTING_LIMIT ? (
           <Text className="text-muted-foreground px-5 py-4 text-center text-xs">
             Showing all {total.toLocaleString()} instant setups

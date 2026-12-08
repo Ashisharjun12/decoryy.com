@@ -362,8 +362,21 @@ export function CatalogProductGrid({
         </div>
       ) : null}
       {hasLocation && hasNextPage && (
-        <div ref={sentinel} className="flex justify-center py-4">
+        <div ref={sentinel} className="py-2 text-center">
+          {query.isFetchingNextPage && (
+            <div role="status">
+              <span className="sr-only">Loading more products</span>
+              <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-5 motion-reduce:[&_[data-slot=skeleton]]:animate-none">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <div key={index} className={index < 2 ? "" : index === 2 ? "hidden sm:block" : "hidden lg:block"}>
+                    <HomeProductCardRailSkeleton />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <Button variant="outline" disabled={isFetching}
+            className={query.isFetchingNextPage ? "sr-only" : undefined}
             onClick={() => fetchNextPage({ cancelRefetch: false })}>
             {query.isFetchNextPageError ? "Retry loading more products" : isFetching ? "Loading..." : "Load more"}
           </Button>

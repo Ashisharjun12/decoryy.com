@@ -6,6 +6,7 @@ import { CatalogPriceFilterPanel } from '@/module/catalog/components/CatalogPric
 import {
 
   CatalogProductGridSkeleton,
+  CatalogNextPageSkeleton,
 } from '@/module/catalog/components/CatalogProductGrid';
 import {
   useCatalogListingQuery,
@@ -18,7 +19,7 @@ import { SELECT_LOCATION_HREF } from '@/lib/select-location-route';
 import { router } from 'expo-router';
 import { useLocationStore } from '@/store/location.store';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { CatalogProductCard } from './CatalogProductCard';
 
 type CategoryProductListingProps = {
@@ -177,7 +178,7 @@ export function CategoryProductListing({
       onEndReached={() => {
         if (hasNextPage && !isFetching && !isError) void fetchNextPage({ cancelRefetch: false });
       }}
-      ListFooterComponent={isFetchingNextPage ? <ActivityIndicator /> : isFetchNextPageError ? (
+      ListFooterComponent={isFetchingNextPage ? <CatalogNextPageSkeleton /> : isFetchNextPageError ? (
         <Button onPress={() => fetchNextPage({ cancelRefetch: false })}><Text>Retry loading more products</Text></Button>
       ) : null}
       renderItem={({ item }) => <View style={{ width: '48.5%' }}><CatalogProductCard product={item} layout="grid" /></View>}
