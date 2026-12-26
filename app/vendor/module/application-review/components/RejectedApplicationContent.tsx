@@ -29,7 +29,7 @@ export function RejectedApplicationContent({
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <View className="mb-6 items-center">
           <Text className="text-primary text-xs font-semibold uppercase tracking-[0.2em]">
-            Decoryy Vendor
+            Decorbuddys Partner
           </Text>
         </View>
 

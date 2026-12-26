@@ -109,7 +109,7 @@ export default function SupportChatScreen() {
           <Text className="text-foreground text-sm font-medium">Back</Text>
         </PressableScale>
         <Text className="text-foreground text-xl font-semibold">Support chat</Text>
-        <Text className="text-muted-foreground mt-0.5 text-sm">Message the Decoryy team</Text>
+        <Text className="text-muted-foreground mt-0.5 text-sm">Message the Decorbuddys Partner team</Text>
         {supportOnline ? (
           <Text className="text-muted-foreground mt-1 text-xs">Support is online</Text>
         ) : null}

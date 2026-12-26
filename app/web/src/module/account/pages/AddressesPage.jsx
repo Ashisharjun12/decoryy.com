@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AddressListSkeleton } from "@/module/account/components/AddressListSkeleton";
 import { toast } from "@/components/ui/toast";
 import { AccountPageTitle } from "@/module/account/components/AccountPageTitle";
-import { AddressFormDialog, emptyAddressForm } from "@/module/account/components/AddressFormDialog";
+import { AddressFormDialog } from "@/module/account/components/AddressFormDialog";
 import { useAddressMutations, useAddressesQuery } from "@/module/account/hooks/use-addresses-query";
 import { useLocationStore } from "@/store/location.store";
 
@@ -172,7 +172,7 @@ export function AddressesPage() {
         onOpenChange={closeDialog}
         title={editingId ? "Edit address" : "Add address"}
         submitLabel={editingId ? "Update address" : "Save address"}
-        initial={editingRow ? rowToForm(editingRow) : emptyAddressForm}
+        initial={editingRow ? rowToForm(editingRow) : undefined}
         submitting={editingId ? update.isPending : create.isPending}
         contextCityId={locationCity?.id ?? null}
         contextCityName={locationCity?.name ?? ""}

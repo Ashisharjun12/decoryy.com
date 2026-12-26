@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "user",
-    "slug": "user",
+    "name": "decorbuddys",
+    "slug": "decorbuddys",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "user",
+    "scheme": "decorbuddys",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "DeccorBuddys uses your location to show decorations available near you and improve delivery estimates.",
-        "NSUserNotificationsUsageDescription": "DeccorBuddys sends order updates, booking reminders, and offers.",
-        "NSCameraUsageDescription": "DeccorBuddys uses the camera when you add a profile or support photo.",
-        "NSPhotoLibraryUsageDescription": "DeccorBuddys uses your photo library when you upload images."
+        "NSLocationWhenInUseUsageDescription": "Decorbuddys uses your location to show decorations available near you and improve delivery estimates.",
+        "NSUserNotificationsUsageDescription": "Decorbuddys sends order updates, booking reminders, and offers.",
+        "NSCameraUsageDescription": "Decorbuddys uses the camera when you add a profile or support photo.",
+        "NSPhotoLibraryUsageDescription": "Decorbuddys uses your photo library when you upload images."
       }
     },
     "android": {
@@ -36,10 +36,15 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.expo1212.user",
+      "package": "com.decorbuddys.user",
       "intentQueries": [
-        { "scheme": "whatsapp" },
-        { "scheme": "https", "host": "wa.me" }
+        {
+          "scheme": "whatsapp"
+        },
+        {
+          "scheme": "https",
+          "host": "wa.me"
+        }
       ]
     },
     "web": {
@@ -74,7 +79,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "DeccorBuddys uses your location to show decorations available near you and improve delivery estimates."
+          "locationWhenInUsePermission": "Decorbuddys uses your location to show decorations available near you and improve delivery estimates."
         }
       ],
       "@maplibre/maplibre-react-native"
@@ -86,9 +91,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "3f49ca84-dbf8-4deb-b6c2-de8dc5a20128"
+        "projectId": "88d4bf2e-7d6d-4d71-afb7-470f0ad1386c"
       }
     },
-    "owner": "expo1212"
+    "owner": "decorbuddys-apps"
   }
 }

@@ -49,7 +49,7 @@ export function BlockedAccountContent({
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <View className="mb-6 items-center">
           <Text className="text-primary text-xs font-semibold uppercase tracking-[0.2em]">
-            Decoryy Vendor
+            Decorbuddys Partner
           </Text>
         </View>
 
@@ -67,7 +67,7 @@ export function BlockedAccountContent({
             Account paused
           </Text>
           <Text className="text-muted-foreground text-base leading-6">
-            Your access to the Decoryy partner platform has been paused. You cannot receive bookings
+            Your access to the Decorbuddys Partner platform has been paused. You cannot receive bookings
             or use partner features until our team restores your account.
           </Text>
           <Text className="text-muted-foreground text-base leading-6">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { PlusIcon } from "lucide-react";
 import { getApiError } from "@/api/api";
 import { Badge } from "@/components/ui/badge";
@@ -6,27 +6,8 @@ import { Button } from "@/components/ui/button";
 import { CheckoutAddressPickerSkeleton } from "@/module/booking/components/CheckoutAddressPickerSkeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
-import {
-  AddressFormDialog,
-  emptyAddressForm,
-} from "@/module/account/components/AddressFormDialog";
+import { AddressFormDialog } from "@/module/account/components/AddressFormDialog";
 import { useAddressMutations, useAddressesQuery } from "@/module/account/hooks/use-addresses-query";
-
-function checkoutAddressInitial(delivery, cartCityId, cartCityName) {
-  const pin = (delivery?.pincode ?? "").replace(/\D/g, "").slice(0, 6);
-  const cityId = delivery?.cityId ?? cartCityId ?? null;
-  const cityName = delivery?.cityName || cartCityName || "";
-  return {
-    ...emptyAddressForm,
-    pincode: pin,
-    address: delivery?.address ?? "",
-    landmark: delivery?.landmark ?? "",
-    cityName,
-    cityId,
-    latitude: delivery?.latitude ?? null,
-    longitude: delivery?.longitude ?? null,
-  };
-}
 
 function applyAddressToDelivery(address, cartCityId) {
   const mismatch = cartCityId && address.cityId && address.cityId !== cartCityId;
@@ -56,46 +37,36 @@ export function CheckoutAddressPicker({
   onUseManualChange,
   onReturnToSaved,
   onExitManual,
-  onGeoConfirmed,
-  onRequestPinReview,
+  selectedId,
   onSelectedAddressIdChange,
   onSavedAddressApplied,
 }) {
   const { data: addresses = [], isLoading } = useAddressesQuery();
   const { create } = useAddressMutations();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [addressFormInitial, setAddressFormInitial] = useState(emptyAddressForm);
-  const [selectedId, setSelectedId] = useState(null);
 
   function openAddressDialog() {
-    setAddressFormInitial(checkoutAddressInitial(value, cartCityId, cartCityName));
     setDialogOpen(true);
   }
 
   const hasSaved = addresses.length > 0;
 
-  function selectAddress(address, { openMap = false } = {}) {
-    setSelectedId(address.id);
+  function selectAddress(address) {
     onSelectedAddressIdChange?.(address.id);
     onExitManual?.();
     onChange({ ...value, ...applyAddressToDelivery(address, cartCityId) });
     onSavedAddressApplied?.(address);
-    if (openMap) {
-      onGeoConfirmed?.(false);
-      onRequestPinReview?.();
-    }
   }
 
   function startManualEntry() {
-    setSelectedId(null);
     onUseManualChange();
   }
 
+  const applyDefault = useEffectEvent(selectAddress);
   useEffect(() => {
     if (!hasSaved || useManual || selectedId) return;
     const pick = addresses.find((row) => row.isDefault) ?? addresses[0];
-    if (pick) selectAddress(pick, { openMap: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (pick) applyDefault(pick);
   }, [hasSaved, useManual, addresses, selectedId]);
 
   async function onCreateAddress(body) {
@@ -103,8 +74,7 @@ export function CheckoutAddressPicker({
       const saved = await create.mutateAsync(body);
       setDialogOpen(false);
       toast.add({ title: "Address saved", type: "success" });
-      onReturnToSaved?.();
-      selectAddress(saved, { openMap: true });
+      selectAddress(saved);
     } catch (err) {
       toast.add({ title: getApiError(err), type: "error" });
     }
@@ -233,9 +203,7 @@ export function CheckoutAddressPicker({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         title="Add delivery address"
-        description="Enter where we should set up your decoration. You will pin the exact spot next."
         submitLabel="Save & use for order"
-        initial={addressFormInitial}
         submitting={create.isPending}
         contextCityId={cartCityId ?? null}
         contextCityName={cartCityName}

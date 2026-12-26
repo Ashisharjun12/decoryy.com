@@ -1,4 +1,4 @@
-package com.expo1212.user
+package com.decorbuddys.user
 
 import android.app.Application
 import android.content.res.Configuration

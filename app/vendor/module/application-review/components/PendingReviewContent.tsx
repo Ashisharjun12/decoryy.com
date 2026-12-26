@@ -20,7 +20,7 @@ export function PendingReviewContent({ refreshing, onRefresh }: PendingReviewCon
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <View className="mb-6 items-center">
           <Text className="text-primary text-xs font-semibold uppercase tracking-[0.2em]">
-            Decoryy Vendor
+            Decorbuddys Partner
           </Text>
         </View>
 
@@ -38,7 +38,7 @@ export function PendingReviewContent({ refreshing, onRefresh }: PendingReviewCon
             Application under review
           </Text>
           <Text className="text-muted-foreground text-base leading-6">
-            Thanks for joining Decoryy. We&apos;re reviewing your shop details and will notify you
+            Thanks for joining Decorbuddys Partner. We&apos;re reviewing your shop details and will notify you
             once your vendor profile is approved.
           </Text>
         </View>

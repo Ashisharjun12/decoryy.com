@@ -1,21 +1,40 @@
 {
   "project_info": {
-    "project_number": "900698041768",
-    "project_id": "decoryy-29966",
-    "storage_bucket": "decoryy-29966.firebasestorage.app"
+    "project_number": "340201503521",
+    "project_id": "decorbuddys-b4cde",
+    "storage_bucket": "decorbuddys-b4cde.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:900698041768:android:2ad97bed4ffaea5a4a819d",
+        "mobilesdk_app_id": "1:340201503521:android:cd6dcfa6acee7d96be5c60",
         "android_client_info": {
-          "package_name": "com.expo1212.user"
+          "package_name": "com.decorbuddys.partner"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBKH9VZUogjoTPL8_ta57CFYM_52Z0E4B8"
+          "current_key": "AIzaSyAj5oGiCZkzJtw_jlTYWYACvxzz45l5wQQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340201503521:android:6154636a012b9c2fbe5c60",
+        "android_client_info": {
+          "package_name": "com.decorbuddys.user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAj5oGiCZkzJtw_jlTYWYACvxzz45l5wQQ"
         }
       ],
       "services": {

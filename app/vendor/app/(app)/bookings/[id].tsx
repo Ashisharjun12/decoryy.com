@@ -946,7 +946,7 @@ export default function BookingDetailScreen() {
                     variant="outline"
                     onPress={() =>
                       void Share.share({
-                        message: `Pay ${formatInr(booking.subtotalPaise)} for your Decoryy booking: ${activeCollectSession.shareUrl}`,
+                        message: `Pay ${formatInr(booking.subtotalPaise)} for your Decorbuddys Partner booking: ${activeCollectSession.shareUrl}`,
                         url: activeCollectSession.shareUrl!,
                       })
                     }>

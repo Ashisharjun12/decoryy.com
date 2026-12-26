@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "480995928332",
-    "project_id": "decoryy-partner",
-    "storage_bucket": "decoryy-partner.firebasestorage.app"
+    "project_number": "340201503521",
+    "project_id": "decorbuddys-b4cde",
+    "storage_bucket": "decorbuddys-b4cde.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:480995928332:android:8a36c531eb4b5624f24129",
+        "mobilesdk_app_id": "1:340201503521:android:cd6dcfa6acee7d96be5c60",
         "android_client_info": {
-          "package_name": "com.deccoryy.partner"
+          "package_name": "com.decorbuddys.partner"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCdvSib0psp1hgKS93GajGZg8WHB4tcSiE"
+          "current_key": "AIzaSyAj5oGiCZkzJtw_jlTYWYACvxzz45l5wQQ"
         }
       ],
       "services": {

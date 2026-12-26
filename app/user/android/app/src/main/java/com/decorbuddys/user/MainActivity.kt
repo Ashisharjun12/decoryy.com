@@ -1,4 +1,4 @@
-package com.expo1212.user
+package com.decorbuddys.user
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

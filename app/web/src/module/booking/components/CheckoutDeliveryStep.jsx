@@ -224,8 +224,7 @@ export function CheckoutDeliveryStep({
         onUseManualChange={startManualEntry}
         onReturnToSaved={returnToSavedAddresses}
         onExitManual={() => setUseManual(false)}
-        onGeoConfirmed={onGeoConfirmed}
-        onRequestPinReview={() => setPinMapOpen(true)}
+        selectedId={selectedSavedAddressId}
         onSelectedAddressIdChange={setSelectedSavedAddressId}
         onSavedAddressApplied={applySavedAddress}
       />

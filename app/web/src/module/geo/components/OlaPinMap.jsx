@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { OlaMaps } from "olamaps-web-sdk";
 import { buildOlaMapInitOptions } from "@/module/geo/lib/ola-map-auth";
 
@@ -8,67 +8,78 @@ export function OlaPinMap({
   mapKey,
   sdkConfig,
   onCenterChange,
+  onMoveStart,
+  onError,
+  emitInitial = true,
   liveCenterChange = false,
   className = "size-full",
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
+  const reportMove = useEffectEvent(() => onMoveStart?.());
+  const reportCenter = useEffectEvent((point) => onCenterChange?.(point));
+  const reportError = useEffectEvent((error) => onError?.(error));
+  const getView = useEffectEvent(() => ({ center: [center.lng, center.lat], zoom }));
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !sdkConfig?.styleUrl) return undefined;
 
     let disposed = false;
-    const olaMaps = new OlaMaps({
-      apiKey: sdkConfig.apiKey || "",
-      accessToken: sdkConfig.accessToken || "",
-    });
-
-    void olaMaps
-      .init({
+    let moveFrame = null;
+    async function initMap() {
+      const olaMaps = new OlaMaps({
+        apiKey: sdkConfig.apiKey || "",
+        accessToken: sdkConfig.accessToken || "",
+      });
+      const map = await olaMaps.init({
         style: sdkConfig.styleUrl,
         container: el,
-        center: [center.lng, center.lat],
-        zoom,
+        ...getView(),
         ...buildOlaMapInitOptions(sdkConfig),
-      })
-      .then((map) => {
-        if (disposed) {
-          map?.remove?.();
-          return;
-        }
-        mapRef.current = map;
-        const emitCenter = () => {
-          const c = map.getCenter();
-          onCenterChange?.({ lat: c.lat, lng: c.lng });
-        };
-        let moveFrame = null;
-        const emitCenterThrottled = () => {
-          if (moveFrame != null) return;
-          moveFrame = requestAnimationFrame(() => {
-            moveFrame = null;
-            emitCenter();
-          });
-        };
-        map.on("moveend", emitCenter);
-        if (liveCenterChange) {
-          map.on("move", emitCenterThrottled);
-        }
-        emitCenter();
       });
+      if (disposed) {
+        map?.remove?.();
+        return;
+      }
+      mapRef.current = map;
+      map.jumpTo(getView());
+      const emitCenter = () => {
+        if (disposed) return;
+        const c = map.getCenter();
+        reportCenter({ lat: c.lat, lng: c.lng });
+      };
+      const emitCenterThrottled = () => {
+        if (moveFrame != null) return;
+        moveFrame = requestAnimationFrame(() => {
+          moveFrame = null;
+          emitCenter();
+        });
+      };
+      map.on("movestart", reportMove);
+      map.on("moveend", emitCenter);
+      if (liveCenterChange) {
+        map.on("move", emitCenterThrottled);
+      }
+      if (emitInitial) emitCenter();
+    }
+    void initMap().catch((error) => {
+      if (!disposed) reportError(error);
+    });
 
     return () => {
       disposed = true;
+      if (moveFrame != null) cancelAnimationFrame(moveFrame);
       mapRef.current?.remove?.();
       mapRef.current = null;
     };
-  }, [mapKey, sdkConfig?.styleUrl, sdkConfig?.apiKey, sdkConfig?.accessToken]);
+  }, [mapKey, sdkConfig, liveCenterChange, emitInitial]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.jumpTo({ center: [center.lng, center.lat], zoom });
-  }, [center.lat, center.lng, zoom]);
+  }, [center, zoom]);
 
   return <div ref={containerRef} className={className} />;
 }

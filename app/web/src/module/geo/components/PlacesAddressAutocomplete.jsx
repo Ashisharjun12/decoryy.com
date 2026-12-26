@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { MapPin, X } from "lucide-react";
 import { autocompletePlaces, getPlaceDetails } from "@/api/maps.api";
-import { cn } from "@/lib/utils";
-
-function inputClassName(className, ariaInvalid) {
-  return cn(
-    "h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 px-3 py-1 text-base transition-[color,box-shadow,background-color] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-    className,
-  );
-}
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
 export function PlacesAddressAutocomplete({
   id,
@@ -16,113 +12,109 @@ export function PlacesAddressAutocomplete({
   onPlaceResolved,
   placeholder,
   disabled,
-  "aria-invalid": ariaInvalid,
   className,
-  locationBias = null,
+  locationBias,
 }) {
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState([]);
-  const debounceRef = useRef(null);
-  const sessionRef = useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  const skipSearchRef = useRef(false);
+  const [result, setResult] = useState(null);
+  const [resolving, setResolving] = useState(false);
+  const sessionRef = useRef(null);
+  const request = useRef(null);
+  const input = value.trim();
+  const active = input.length >= 3 && !disabled;
+  const suggestions = result?.input === input ? result.items : null;
 
   useEffect(() => {
-    const trimmed = (value ?? "").trim();
-    if (skipSearchRef.current) {
-      setSuggestions([]);
-      setOpen(false);
-      return undefined;
-    }
-    if (trimmed.length < 3) {
-      setSuggestions([]);
-      setOpen(false);
-      return undefined;
-    }
-
-    if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    debounceRef.current = window.setTimeout(() => {
-      setLoading(true);
-      void autocompletePlaces(trimmed, {
-        sessionToken: sessionRef.current,
-        location: locationBias,
-      })
-        .then((items) => {
-          setSuggestions(items);
-          setOpen(items.length > 0);
-        })
-        .catch(() => {
-          setSuggestions([]);
-          setOpen(false);
-        })
-        .finally(() => setLoading(false));
+    if (!active) return;
+    const current = Symbol();
+    request.current = current;
+    const timer = window.setTimeout(async () => {
+      sessionRef.current ??= crypto.randomUUID?.() ?? String(Date.now());
+      try {
+        const items = await autocompletePlaces(input, {
+          sessionToken: sessionRef.current,
+          location: locationBias,
+        });
+        if (current === request.current) setResult({ input, items });
+      } catch {
+        if (current === request.current) {
+          setResult({ input, items: [], message: "Search unavailable. Try moving the map." });
+        }
+      }
     }, 300);
-
     return () => {
-      if (debounceRef.current) window.clearTimeout(debounceRef.current);
+      request.current = null;
+      window.clearTimeout(timer);
     };
-  }, [value, locationBias]);
+  }, [input, active, locationBias]);
 
   async function handleSelect(item) {
-    skipSearchRef.current = true;
-    setOpen(false);
-    setSuggestions([]);
-    onChange?.(item.description);
+    const current = Symbol();
+    request.current = current;
+    setResolving(true);
     try {
       const details = await getPlaceDetails(item.placeId, sessionRef.current);
-      sessionRef.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      onPlaceResolved?.({
+      if (current !== request.current) return;
+      sessionRef.current = null;
+      onPlaceResolved({
         address: details.formattedAddress || item.description,
-        pincode: details.pincode ?? null,
+        pincode: details.pincode,
         latitude: details.latitude,
         longitude: details.longitude,
       });
     } catch {
-      // keep typed line
+      if (current === request.current) {
+        setResult({ input, items: [], message: "Couldn’t locate this place. Try another search." });
+      }
+    } finally {
+      if (current === request.current) setResolving(false);
     }
   }
 
   return (
     <div className="relative">
-      <input
-        id={id}
-        type="text"
-        autoComplete="off"
-        disabled={disabled}
-        aria-invalid={ariaInvalid}
-        placeholder={placeholder}
-        value={value}
+      <Input id={id} type="text" autoComplete="off" disabled={disabled}
+        value={value} placeholder={placeholder} className={className}
         onChange={(e) => {
-          skipSearchRef.current = false;
-          onChange?.(e.target.value);
+          setResolving(false);
+          onChange(e.target.value);
         }}
-        onFocus={() => {
-          if (!skipSearchRef.current && suggestions.length > 0) setOpen(true);
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && value) {
+            event.stopPropagation();
+            onChange("");
+          }
         }}
-        className={inputClassName(className, ariaInvalid)}
       />
-      {loading ? (
-        <p className="mt-1 text-xs text-muted-foreground">Searching…</p>
-      ) : null}
-      {open && suggestions.length > 0 ? (
-        <ul
-          className="absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-xl border border-border bg-background py-1 shadow-lg"
-          role="listbox"
-        >
-          {suggestions.map((item) => (
-            <li key={item.placeId}>
-              <button
-                type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => void handleSelect(item)}
-              >
-                {item.description}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {value && (
+        <Button type="button" size="icon-xs" variant="ghost" aria-label="Clear search"
+          className="absolute top-2 right-2" onClick={() => onChange("")}>
+          <X />
+        </Button>
+      )}
+      {active && (
+        <div className="absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-xl border bg-popover py-1 shadow-lg">
+          {resolving || !suggestions ? (
+            <p role="status" className="flex items-center gap-2 p-3 text-sm"><Spinner /> Searching…</p>
+          ) : suggestions.length ? (
+            <ul>
+              {suggestions.map((item) => (
+                <li key={item.placeId}>
+                  <button type="button"
+                    className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm hover:bg-muted focus-visible:bg-muted"
+                    onClick={() => handleSelect(item)}>
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    {item.description}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-3 text-sm text-muted-foreground" role="status">
+              {result.message || "No places found. Try another name or street."}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

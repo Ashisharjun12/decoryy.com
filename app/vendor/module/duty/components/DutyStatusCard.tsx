@@ -25,7 +25,7 @@ const LOCKED_COPY: Record<string, { title: string; body: string }> = {
   },
   BLOCKED: {
     title: 'Account paused',
-    body: 'Contact Decoryy support if you think this is a mistake.',
+    body: 'Contact Decorbuddys Partner support if you think this is a mistake.',
   },
 };
 
